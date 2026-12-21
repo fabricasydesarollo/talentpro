@@ -1,4 +1,3 @@
-import { useState } from "react"
 import { FaPlay, FaTimes, FaCalendarAlt, FaClock, FaExclamationTriangle, FaInfoCircle, FaCheckCircle } from "react-icons/fa"
 
 const IniciarEvaluacion = ({ onClose, setOnStart, fechas }) => {
@@ -9,11 +8,16 @@ const IniciarEvaluacion = ({ onClose, setOnStart, fechas }) => {
 
   // finish es un estado derivado (no usar useState aquí)
   const finish = fechaHoy && fechaFin ? fechaHoy > fechaFin : false;
+  const enable = fechas.fechaHoy >= fechas?.fechaInicio
+
+  console.log('enable: ', enable)
+  console.log('fechas.fechaHoy: ', fechas.fechaHoy)
+  console.log('fechas?.fechaInicio: ', fechas?.fechaInicio)
   
 
   const formatDate = (dateString) => {
     if (!dateString) return 'No definida';
-    const date = new Date(dateString);
+    const date = new Date(`${dateString}T00:00:00`);
     return date.toLocaleDateString('es-ES', {
       year: 'numeric',
       month: 'long',
@@ -146,7 +150,7 @@ const IniciarEvaluacion = ({ onClose, setOnStart, fechas }) => {
             </button>
             <button
               onClick={() => setOnStart(false)}
-              disabled={finish}
+              disabled={finish || !enable}
               className="flex-1 flex items-center justify-center gap-1 px-3 py-2 bg-zvioleta hover:bg-zvioleta/90 text-white rounded text-sm transition-colors disabled:bg-gray-400 disabled:cursor-not-allowed"
             >
               <FaPlay className="text-xs" />
