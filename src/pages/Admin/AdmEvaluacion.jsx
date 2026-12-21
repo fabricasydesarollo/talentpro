@@ -2,17 +2,16 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { FaPlus, FaTimes, FaClipboardList, FaUsers, FaBuilding, FaEdit, FaCheck } from "react-icons/fa";
-import { IoEyeSharp } from "react-icons/io5";
 import AsignarEvaluacion from "../../components/AsignarEvaluacion";
 import Loading from "../Loading";
 import ModalCompetencias from "../../components/ModalCompetencias";
 import ModalAsignarEmpresas from "../../components/ModalAsignarEmpresas";
 import apiClient from "../../lib/utils";
+import TipoCompetencias from "../../components/TipoCompetencias";
 
 
 const AdmEvaluacion = () => {
   const [evaluaciones, setEvaluaciones] = useState([])
-  const [tipoCompetencias, setTipoCompetencias] = useState([])
   const [refreshData, setRefreshData] = useState(false)
   const [viewModal, setViewModal] = useState(false)
   const [detalleCompetencia, setDetalleCompetencia] = useState({})
@@ -31,14 +30,12 @@ const AdmEvaluacion = () => {
     const fetchAllInfo = async () => {
       try {
         setLoading(true)
-        const [evaluacionesData, tiposData] = await Promise.all([
-          apiClient.get(`/evaluaciones/gestionar`),
-          apiClient.get(`/competencias/tipo`),
-        ])
+        const evaluacionesData = await apiClient.get(`/evaluaciones/gestionar`)
         setEvaluaciones(evaluacionesData.data?.data)
-        setTipoCompetencias(tiposData.data?.data)
       } catch (error) {
-        toast.error('Error al cargar los datos')
+        toast.error('Error al cargar las evaluaciones', {
+          description: error.response?.data?.message || 'No fue posible cargar la información'
+        })
       } finally {
         setLoading(false)
       }
@@ -148,7 +145,7 @@ const AdmEvaluacion = () => {
                 <div className="flex items-center justify-between mb-6">
                   <h2 className="text-lg font-semibold text-gray-900 flex items-center gap-2">
                     <FaBuilding className="text-zvioleta" />
-                    Competencias - {currentEval.nombre} {currentEval.year}
+                    Administrar - {currentEval.nombre} {currentEval.year}
                   </h2>
                 </div>
 
@@ -187,92 +184,17 @@ const AdmEvaluacion = () => {
                       }}
                       className="flex items-center gap-1 bg-znaranja hover:bg-znaranja/90 text-white px-3 py-1 rounded text-sm transition-colors"
                     > <FaEdit /> Editar Evaluación</button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation()
+                        setOpenEval({ open: true, modo: 'tipos-competencias' })
+                        setIdEvaluacion(currentEval.idEvaluacion)
+
+                      }}
+                      className="flex items-center gap-1 bg-znaranja hover:bg-znaranja/90 text-white px-3 py-1 rounded text-sm transition-colors"
+                    > <FaEdit />Tipos de competencia</button>
                   </div>
                 </div>
-
-                {/* Add Competencia Form */}
-                <div className="bg-gray-50 rounded-lg p-4 mb-6">
-                  <h3 className="text-md font-medium text-gray-900 mb-4">Agregar Nueva Competencia</h3>
-                  <form className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Nombre</label>
-                      <input
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zvioleta/50 focus:border-zvioleta transition-all"
-                        type="text"
-                        placeholder="Ej: Oportunidad"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Descripción</label>
-                      <input
-                        className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zvioleta/50 focus:border-zvioleta transition-all"
-                        type="text"
-                        placeholder="Descripción"
-                      />
-                    </div>
-                    <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Competencia</label>
-                      <select className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-zvioleta/50 focus:border-zvioleta transition-all">
-                        <option value="">Seleccione</option>
-                        {tipoCompetencias.sort((a, b) => a.nombre.localeCompare(b.nombre)).map(tipo => (
-                          <option key={tipo.idTipo} value={tipo.idTipo}>{tipo.nombre}</option>
-                        ))}
-                      </select>
-                    </div>
-                    <button
-                      type="button"
-                      className="bg-zvioleta hover:bg-zvioleta/90 text-white px-4 py-2 rounded-lg transition-colors"
-                    >
-                      Guardar
-                    </button>
-                  </form>
-                </div>
-
-                {/* Competencias Table */}
-                {
-                  currentEval?.Competencias?.length > 0 ? (
-
-                    <div className="overflow-x-auto">
-                      <table className="w-full text-sm text-left">
-                        <thead className="text-xs text-gray-700 uppercase bg-gray-50 rounded-lg">
-                          <tr>
-                            <th className="px-6 py-3">ID</th>
-                            <th className="px-6 py-3">Competencia</th>
-                            <th className="px-6 py-3">Tipo</th>
-                            <th className="px-6 py-3 text-center">Acciones</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {currentEval.Competencias?.map(competencia => (
-                            <tr key={competencia.idCompetencia} className="bg-white border-b hover:bg-gray-50">
-                              <td className="px-6 py-4 font-medium text-gray-900">{competencia.idCompetencia}</td>
-                              <td className="px-6 py-4">{competencia.nombre || 'Sin asignar'}</td>
-                              <td className="px-6 py-4">{competencia.TipoCompetencium?.nombre}</td>
-                              <td className="px-6 py-4">
-                                <div className="flex justify-center gap-2">
-                                  {/* <button className="text-zvioleta hover:text-zvioleta/80 p-1 transition-colors">
-                                    <PiPencilSimpleLineFill className="text-lg" />
-                                  </button> */}
-                                  <button
-                                    onClick={() => showModal(competencia)}
-                                    className="text-znaranja hover:text-znaranja/80 p-1 transition-colors"
-                                  >
-                                    <IoEyeSharp className="text-lg" />
-                                  </button>
-                                </div>
-                              </td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                  ) :
-                    <div className="bg-gray-50 rounded-lg p-6 text-center">
-                      <FaBuilding className="text-gray-300 text-6xl mx-auto mb-4" />
-                      <h3 className="text-lg font-medium text-gray-900 mb-2">No hay competencias asignadas</h3>
-                      <p className="text-gray-500">Asigna competencias a esta evaluación para que los usuarios puedan ser evaluados</p>
-                    </div>
-                }
               </div>
             ) : (
               <div className="bg-white rounded-lg shadow-sm border border-gray-200 p-12 text-center">
@@ -406,7 +328,6 @@ const AdmEvaluacion = () => {
           <ModalCompetencias
             setOpenEval={setOpenEval}
             idEvaluacion={currentEval.idEvaluacion}
-            competenciasAsignadas={currentEval.Competencias}
             setCurrentEval={setCurrentEval}
           />
         )
@@ -429,6 +350,14 @@ const AdmEvaluacion = () => {
           setShowAsignar={setShowAsignar}
         />
       )}
+      {/* Crear tipos de competencias  */}
+      {
+        openEval.open && openEval.modo == 'tipos-competencias' && (
+          <TipoCompetencias
+            setOpenEval={setOpenEval}
+          />
+        )
+      }
     </div>
   )
 }
